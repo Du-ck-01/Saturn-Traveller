@@ -1,0 +1,71 @@
+extends RigidBody3D
+
+var prediction_paths: Array[Path3D]
+var prediction_single: Path3D
+var apply_force: InputEventKey = null
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	print(OS.get_processor_count())
+	for i in range(20):
+		var rot = deg_to_rad(i - 10)
+		var new_curve: Curve3D = GravityApi.calculate_line(global_position, Vector3.RIGHT.rotated(basis.z, rot), 120)
+		var path = Path3D.new()
+		get_tree().current_scene.add_child.call_deferred(path)
+		path.curve = new_curve
+		prediction_paths.append(path)
+	
+	prediction_single = Path3D.new()
+	get_tree().current_scene.add_child.call_deferred(prediction_single)
+	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
+		
+	
+func _process(_delta: float) -> void:
+	for i in range(prediction_paths.size()):
+		var rot = deg_to_rad(i - 50)
+		var new_curve: Curve3D = GravityApi.calculate_line(global_position, linear_velocity.rotated(basis.z, rot), 120)
+		prediction_paths[i].curve = new_curve
+	
+	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
+	
+
+func _unhandled_input(event: InputEvent) -> void:
+	var permissible = [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]
+	if event is InputEventKey:
+		if event.pressed and event.keycode in permissible:
+			apply_force = event
+		else:
+			apply_force = null
+		#apply_central_force(transform.basis.x * 1000)
+	else:
+		apply_force = null
+		
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _physics_process(_delta: float) -> void:
+	#prediction_path.curve = GravityApi.calculate_line(global_position, linear_velocity, 1000)
+	pass
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var man_acc = 0.1
+	var accel = GravityApi.get_acceleration(global_position)
+	state.linear_velocity += accel * state.step
+	global_position.z = 0.0
+	print(transform.basis.x)
+	if apply_force:
+		match apply_force.keycode:
+			KEY_W:
+				state.linear_velocity += man_acc * transform.basis.y
+			KEY_S:
+				state.linear_velocity += man_acc * transform.basis.y * -1
+		
+		match  apply_force.keycode:
+			KEY_A:
+				state.linear_velocity = state.linear_velocity.rotated(transform.basis.z, man_acc)
+			KEY_D:
+				state.linear_velocity = state.linear_velocity.rotated(transform.basis.z, man_acc * -1)
+		
+		if apply_force.keycode == KEY_SPACE:
+			state.angular_velocity = Vector3.ZERO
+			state.linear_velocity += man_acc * linear_velocity.normalized()
+			
+				
+		

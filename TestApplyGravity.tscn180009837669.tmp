@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dabddkehb5beh"]
+
+[ext_resource type="Script" uid="uid://bwnnn8x4ig13h" path="res://celestial_body.gd" id="1_g0dx6"]
+[ext_resource type="Script" uid="uid://dhp7qy5n8xlux" path="res://InstantGravityReporter.gd" id="1_s4fan"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_p8eaw"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_fqtn6"]
+size = Vector3(0.64, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_p8eaw"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_7om1q"]
+
+[node name="Node" type="Node" unique_id=327135169]
+
+[node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1909739347]
+gravity_scale = 0.0
+script = ExtResource("1_s4fan")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=2024182398]
+shape = SubResource("SphereShape3D_p8eaw")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D" unique_id=1573727648]
+mesh = SubResource("PrismMesh_fqtn6")
+
+[node name="CelestialBody" type="Node3D" parent="." unique_id=1461791501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6800996, 0.9940836, 0)
+script = ExtResource("1_g0dx6")
+metadata/_custom_type_script = "uid://bwnnn8x4ig13h"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CelestialBody" unique_id=885795575]
+mesh = SubResource("SphereMesh_p8eaw")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="CelestialBody" unique_id=424938344]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CelestialBody/StaticBody3D" unique_id=1714492502]
+shape = SubResource("SphereShape3D_7om1q")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=359149801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5188107)
+fov = 51.7

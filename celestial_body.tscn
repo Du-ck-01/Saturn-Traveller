@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cc5u27tcewwnn"]
+
+[ext_resource type="Script" uid="uid://bwnnn8x4ig13h" path="res://celestial_body.gd" id="1_vuvvy"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_p8eaw"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_7om1q"]
+
+[node name="CelestialBody" type="Node3D" unique_id=723048472]
+script = ExtResource("1_vuvvy")
+_mass_pow_8 = 6.0
+metadata/_custom_type_script = "uid://bwnnn8x4ig13h"
+metadata/_edit_group_ = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1810689632]
+mesh = SubResource("SphereMesh_p8eaw")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2118354026]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=642578768]
+shape = SubResource("SphereShape3D_7om1q")
