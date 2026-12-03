@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 		prediction_paths[i].curve = new_curve
 	
 	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
-	
+	print(linear_velocity)
 
 func _unhandled_input(event: InputEvent) -> void:
 	var permissible = [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]
@@ -49,23 +49,23 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var accel = GravityApi.get_acceleration(global_position)
 	state.linear_velocity += accel * state.step
 	global_position.z = 0.0
-	print(transform.basis.x)
+	var min_rot = -5.0
+	var max_rot = 5.0
+	state.angular_velocity = state.angular_velocity.clamp(Vector3.ONE * min_rot, Vector3.ONE * max_rot)
 	if apply_force:
 		match apply_force.keycode:
 			KEY_W:
-				state.linear_velocity += man_acc * transform.basis.y
+				state.linear_velocity += man_acc * global_transform.basis.y
 			KEY_S:
-				state.linear_velocity += man_acc * transform.basis.y * -1
+				state.linear_velocity += man_acc * global_transform.basis.y * -1
 		
 		match  apply_force.keycode:
 			KEY_A:
-				state.linear_velocity = state.linear_velocity.rotated(transform.basis.z, man_acc)
+				state.linear_velocity += man_acc * global_transform.basis.x * -1
 			KEY_D:
-				state.linear_velocity = state.linear_velocity.rotated(transform.basis.z, man_acc * -1)
+				state.linear_velocity += man_acc * global_transform.basis.x
 		
 		if apply_force.keycode == KEY_SPACE:
 			state.angular_velocity = Vector3.ZERO
-			state.linear_velocity += man_acc * linear_velocity.normalized()
+			state.linear_velocity += linear_velocity * -1 * 1.5
 			
-				
-		
