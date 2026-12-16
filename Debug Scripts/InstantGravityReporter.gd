@@ -3,6 +3,7 @@ extends RigidBody3D
 var prediction_paths: Array[Path3D]
 var prediction_single: Path3D
 var apply_force: InputEventKey = null
+@export var propulsion: float = 0.35
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	print(OS.get_processor_count())
@@ -16,7 +17,7 @@ func _ready() -> void:
 	
 	prediction_single = Path3D.new()
 	get_tree().current_scene.add_child.call_deferred(prediction_single)
-	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
+	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 3000, 1000)
 		
 	
 func _process(_delta: float) -> void:
@@ -45,7 +46,7 @@ func _physics_process(_delta: float) -> void:
 	pass
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	var man_acc = 0.1
+	var man_acc = propulsion
 	var accel = GravityApi.get_acceleration(global_position)
 	state.linear_velocity += accel * state.step
 	global_position.z = 0.0
