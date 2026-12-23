@@ -9,3 +9,4 @@ func _ready() -> void:
 			add_child(new_body)
 			new_body.global_position = point.global_position
 			new_body._mass_pow_8 = 1200
+			GravityApi.add_body(new_body)

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://daw7sk50dk1tx"]
+
+[ext_resource type="Script" uid="uid://b3is24b2flwpn" path="res://Debug Scenes/planet_spawn_on_click.gd" id="1_stfya"]
+
+[node name="OctreeTest" type="Node" unique_id=690151009]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=824294723]
+script = ExtResource("1_stfya")

@@ -3,6 +3,9 @@ extends Node
 ## The gravitational constant.
 const G = 6.6743 * pow(10, -7.5)
 
+## Minimum quotient required to recurse down in the octree when calculating gravity.
+const theta = 0.5
+
 ## Maximum distance a celestial body can be from a point to still influence it.
 ## 
 ## Not realistic to real life.
@@ -13,12 +16,20 @@ const MIN_INFLUENCE_DISTANCE = 0.00001
 ## Repository of all celestial bodies in a given scene.
 var _bodies: Array[CelestialBody]
 
+var tree: Octree
+
+var tree_bounds: AABB = AABB(Vector3(-200, -200, -200), Vector3.ONE * 400.0)
+
+func _ready() -> void:
+	tree = Octree.new(tree_bounds)
+	tree.rebuild()
+
 ## Adds a new body to track the gravitational pull of.
 func add_body(b: CelestialBody) -> void:
-	if(b not in _bodies):
-		_bodies.append(b)
-	else:
-		printerr("Attempted to add a body that is already in the repository!")
+	print("Adding new body to scene.")
+	_bodies.append(b)
+	tree.add_body(b)
+	
 ## Gets the current influence of gravity for a given point and its current velocity.
 
 func get_acceleration(position: Vector3) -> Vector3:

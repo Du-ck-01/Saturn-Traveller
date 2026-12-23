@@ -27,7 +27,7 @@ func _process(_delta: float) -> void:
 		prediction_paths[i].curve = new_curve
 	
 	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
-	print(linear_velocity)
+	#print(linear_velocity)
 
 func _unhandled_input(event: InputEvent) -> void:
 	var permissible = [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]
