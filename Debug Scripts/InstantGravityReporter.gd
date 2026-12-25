@@ -18,15 +18,15 @@ func _ready() -> void:
 	prediction_single = Path3D.new()
 	get_tree().current_scene.add_child.call_deferred(prediction_single)
 	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 3000, 1000)
-		
+	
 	
 func _process(_delta: float) -> void:
-	for i in range(prediction_paths.size()):
-		var rot = deg_to_rad(i - 50)
-		var new_curve: Curve3D = GravityApi.calculate_line(global_position, linear_velocity.rotated(basis.z, rot), 120)
-		prediction_paths[i].curve = new_curve
+	pass
+	#for i in range(prediction_paths.size()):
+		#var rot = deg_to_rad(i - 50)
+		#var new_curve: Curve3D = GravityApi.calculate_line(global_position, linear_velocity.rotated(basis.z, rot), 120)
+		#prediction_paths[i].curve = new_curve
 	
-	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 300, 100)
 	#print(linear_velocity)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(_delta: float) -> void:
-	#prediction_path.curve = GravityApi.calculate_line(global_position, linear_velocity, 1000)
+	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 1000)
 	pass
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -53,6 +53,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var min_rot = -5.0
 	var max_rot = 5.0
 	state.angular_velocity = state.angular_velocity.clamp(Vector3.ONE * min_rot, Vector3.ONE * max_rot)
+	
+	
 	if apply_force:
 		match apply_force.keycode:
 			KEY_W:

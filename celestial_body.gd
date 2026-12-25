@@ -7,7 +7,6 @@ var mass: float = 0
 var radius: float = 1.0
 
 func _ready() -> void:
-	_mass_pow_8 = _mass_pow_8 * pow(10, 8)
-	mass = _mass_pow_8
+	mass = _mass_pow_8  * pow(10, 8)
 	radius = radius * max(scale.x, scale.y, scale.y) / 2.0
 	GravityApi.add_body(self)

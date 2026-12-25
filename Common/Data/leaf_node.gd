@@ -11,3 +11,9 @@ func get_body_position() -> Vector3:
 
 func get_body_mass() -> float:
 	return _body.mass
+
+func has_body() -> bool:
+	return _body != null
+
+func get_body() -> CelestialBody:
+	return _body

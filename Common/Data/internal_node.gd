@@ -6,10 +6,9 @@ var _children: Array[Variant] = [null, null, null, null, null, null, null, null]
 var parent: InternalNode = null
 
 ## Sum of all childrens mass
-var sum_mass: float = 0
+var center_of_mass: Vector3 = Vector3.ZERO
 
-## Median position of all children
-var median_position: Vector3 = Vector3.ZERO
+var sum_mass: float = 0
 
 ## Represents the positions of the 8 quadrants in the children array
 enum quadrant {
@@ -42,9 +41,11 @@ func add_child_body(b: CelestialBody) -> bool:
 
 func _add_child(b: LeafNode) -> bool:
 	## Bounds are default set to false, cannot add children with incorrect bounds.
-	## Maybe add a print statement here
 	if not bounds:
 		printerr("Bounds set to 0! Cannot add children to octree.")
+		return false
+	
+	if not b.has_body():
 		return false
 	
 	## An eigth of the AABB
@@ -84,7 +85,7 @@ func _add_child(b: LeafNode) -> bool:
 			print("Adding new node to quadrant %s" % quad)
 			return true
 	
-	printerr("Failed to add new node!")
+	printerr("Failed to add new node at position %s!" % b.get_body_position())
 	return false
 
 ## Tries to add a leaf based off of the given quadrant. Returns if the addition was successful
@@ -97,8 +98,6 @@ func _add_by_quadrant(addition_index: int, quadrant_offset: Vector3, leaf: LeafN
 		if _children[addition_index] == null:
 			print("Adding leaf %d as child." % leaf.get_instance_id())
 			_children[addition_index] = leaf
-			update_median_position()
-			update_sum_mass()
 			return true
 		else:
 			if _children[addition_index] is InternalNode:
@@ -107,7 +106,7 @@ func _add_by_quadrant(addition_index: int, quadrant_offset: Vector3, leaf: LeafN
 				
 			elif _children[addition_index] is LeafNode:
 				
-				print("Creating new internal node as %d and %d occupy the same quadrant." % [leaf, _children[addition_index]])
+				print("Creating new internal node as %s and %s occupy the same quadrant." % [leaf.get_instance_id(), _children[addition_index].get_instance_id()])
 				
 				internal = InternalNode.new()
 				internal.parent = self
@@ -115,8 +114,6 @@ func _add_by_quadrant(addition_index: int, quadrant_offset: Vector3, leaf: LeafN
 				var temp = _children[addition_index]
 				_children[addition_index] = internal
 				var added = internal.add_child_leaf(temp) && internal.add_child_leaf(leaf)
-				update_median_position()
-				update_sum_mass()
 				return added
 	return false
 
@@ -143,32 +140,38 @@ func remove_child(n: Variant) -> void:
 		parent.add_child_leaf(stored_child)
 
 ## Updates the sum mass. Occurs automatically after any node is added or removed.
+func update_center_of_mass() -> void:
+	update_sum_mass()
+	center_of_mass = Vector3.ZERO
+	var numerator: Vector3 = Vector3.ZERO
+	var denominator: float = 0
+	for c in _children:
+		if c is InternalNode:
+			c.update_center_of_mass()
+			numerator += c.center_of_mass * c.center_of_mass
+			denominator += c.sum_mass
+			
+		if c is LeafNode:
+			numerator += c.get_body_mass() * c.get_body_position()
+			denominator += c.get_body_mass()
+	if (not numerator) and (not denominator):
+		#printerr("Found no masses in this internal node.")
+		center_of_mass = Vector3.ZERO
+		return
+	
+	center_of_mass = center_of_mass + (numerator / denominator)
+	
+	print("Center of mass updated to %s" % center_of_mass)
+
+## Updates the sum mass of all descendants of this internal node.
 func update_sum_mass() -> void:
 	sum_mass = 0
 	for c in _children:
 		if c is InternalNode:
+			c.update_sum_mass()
 			sum_mass += c.sum_mass
 		if c is LeafNode:
 			sum_mass += c.get_body_mass()
-	print("Sum mass updated to %d", sum_mass)
 
-## Updates the median position. Occurs automatically after any node is added or removed.
-func update_median_position() -> void:
-	var sum_pos: Vector3 = Vector3.ZERO
-	var child_count: int = 0
-	
-	if not child_count: return # Exit early with no children
-	
-	for c in _children:
-		if c is InternalNode: 
-			sum_pos += c.median_position
-			child_count += 1
-		if c is LeafNode: 
-			sum_pos += c.get_body_position()
-			child_count += 1
-	
-	median_position = sum_pos / child_count
-	print("Median position updated to %d", median_position)
-	
 func get_children() -> Array[Variant]:
 	return _children
