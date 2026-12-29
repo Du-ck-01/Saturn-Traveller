@@ -55,7 +55,7 @@ func get_acceleration(position: Vector3) -> Vector3:
 	
 	return influence
 
-func _get_accel_octree(from_pos: Vector3, node: Variant) -> Vector3:
+func _get_accel_octree(from_pos: Vector3, node: OctreeNode) -> Vector3:
 	var ret_vec: Vector3 = Vector3()
 	if node is LeafNode:
 		ret_vec += _calc_acc_from_body(node.get_body(), from_pos)
@@ -76,7 +76,7 @@ func _calc_acc_from_body(body: CelestialBody, position: Vector3) -> Vector3:
 func _calc_acc(body_position: Vector3, body_mass: float, position: Vector3) -> Vector3:
 	var offset: Vector3 = body_position - position
 	var r: float = offset.length()
-	#if r > MAX_INFLUENCE_DISTANCE or r < MIN_INFLUENCE_DISTANCE: return Vector3.ZERO
+	if r > MAX_INFLUENCE_DISTANCE or r < MIN_INFLUENCE_DISTANCE: return Vector3.ZERO
 	var m: float = body_mass
 	return offset / r * (G * m) / (r * r)
 	

@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(_delta: float) -> void:
-	prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 1000)
+	#prediction_single.curve = GravityApi.calculate_line(global_position, linear_velocity, 1000)
 	pass
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:

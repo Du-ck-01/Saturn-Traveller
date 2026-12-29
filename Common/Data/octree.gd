@@ -22,7 +22,7 @@ func rebuild() -> void:
 func add_body(b) -> void:
 	root.add_child_body(b)
 
-func get_size(node: Variant, current_size: int = 0) -> int:
+func get_size(node: OctreeNode, current_size: int = 0) -> int:
 	if node is LeafNode:
 		return current_size + 1
 	if node is InternalNode:

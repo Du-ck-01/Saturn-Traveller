@@ -1,4 +1,4 @@
-class_name LeafNode extends RefCounted
+class_name LeafNode extends OctreeNode
 
 var _body: CelestialBody
 

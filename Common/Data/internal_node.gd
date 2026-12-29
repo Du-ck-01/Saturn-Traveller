@@ -1,7 +1,7 @@
-class_name InternalNode extends RefCounted
+class_name InternalNode extends OctreeNode
 
 ## Children of this internal node. Should only be internal nodes or tree nodes
-var _children: Array[Variant] = [null, null, null, null, null, null, null, null]
+var _children: Array[OctreeNode] = [null, null, null, null, null, null, null, null]
 
 var parent: InternalNode = null
 
@@ -118,26 +118,26 @@ func _add_by_quadrant(addition_index: int, quadrant_offset: Vector3, leaf: LeafN
 	return false
 
 ## Maybe not needed, probably can just rebuild the tree
-func remove_child(n: Variant) -> void:
-	if(n is not LeafNode):
-		printerr("Tried to remove a non leaf node, cancelled.")
-		return
-	if(not(n in _children)): 
-		printerr("Tried to remove a leaf node not in this internal node.")
-		return
-	
-	_children[_children.find(n)] = null
-	var remaining: int = 0
-	var stored_child : LeafNode = null
-	for c in _children: 
-		if c!= null: 
-			remaining += 1
-			stored_child = c
-	
-	if remaining == 1 and parent != null:
-		print("Internal node deleted a child and has only one child remaining. \n Replacing internal node with remaining child in parent.")
-		parent.remove_child(self)
-		parent.add_child_leaf(stored_child)
+#func remove_child(n: Variant) -> void:
+	#if(n is not LeafNode):
+		#printerr("Tried to remove a non leaf node, cancelled.")
+		#return
+	#if(not(n in _children)): 
+		#printerr("Tried to remove a leaf node not in this internal node.")
+		#return
+	#
+	#_children[_children.find(n)] = null
+	#var remaining: int = 0
+	#var stored_child : LeafNode = null
+	#for c in _children: 
+		#if c!= null: 
+			#remaining += 1
+			#stored_child = c
+	#
+	#if remaining == 1 and parent != null:
+		#print("Internal node deleted a child and has only one child remaining. \n Replacing internal node with remaining child in parent.")
+		#parent.remove_child(self)
+		#parent.add_child_leaf(stored_child)
 
 ## Updates the sum mass. Occurs automatically after any node is added or removed.
 func update_center_of_mass() -> void:
@@ -173,5 +173,5 @@ func update_sum_mass() -> void:
 		if c is LeafNode:
 			sum_mass += c.get_body_mass()
 
-func get_children() -> Array[Variant]:
+func get_children() -> Array[OctreeNode]:
 	return _children
